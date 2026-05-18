@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 WSQ的挑战游戏</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ff6b9d 0%, #ffc8dd 50%, #ff8fab 100%);
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            overflow: hidden;
+        }
+
+        /* 背景装饰 */
+        .bg-decoration {
+            position: absolute;
+            font-size: 25px;
+            opacity: 0.4;
+            animation: float 5s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            0%,100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(10deg); }
+        }
+
+        /* 音乐控制按钮 */
+        .music-control {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background: rgba(255,255,255,0.9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            transition: all 0.3s ease;
+            z-index: 50;
+        }
+
+        .music-control:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+        }
+
+        /* 主容器 */
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* 标题 */
+        .title {
+            text-align: center;
+            font-size: 40px;
+            color: #fff;
+            text-shadow: 3px 3px 0 rgba(0,0,0,0.2);
+            margin-bottom: 10px;
+            animation: bounce 1s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%,100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 18px;
+            color: rgba(255,255,255,0.9);
+            margin-bottom: 30px;
+        }
+
+        /* 游戏规则 */
+        .rules {
+            background: rgba(255,255,255,0.9);
+            padding: 25px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .rules h3 {
+            color: #ff6b9d;
+            margin-bottom: 15px;
+            font-size: 22px;
+        }
+
+        .rules p {
+            color: #666;
+            line-height: 1.6;
+            margin: 10px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .rules p::before {
+            content: '🎯';
+            position: absolute;
+            left: 0;
+        }
+
+        /* 游戏区域 */
+        .game-area {
+            background: rgba(255,255,255,0.95);
+            padding: 30px;
+            border-radius: 25px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.15);
+            text-align: center;
+        }
+
+        /* 选择区域 */
+        .choices {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .choice-btn {
+            width: 100px;
+            height: 100px;
+            font-size: 40px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #ffc8dd, #ffb3c6);
+            box-shadow: 0 5px 20px rgba(255,107,157,0.3);
+        }
+
+        .choice-btn:hover {
+            transform: translateY(-10px) scale(1.1);
+            box-shadow: 0 15px 35px rgba(255,107,157,0.5);
+        }
+
+        .choice-btn:active {
+            transform: translateY(-5px) scale(1.05);
+        }
+
+        /* 对战区域 */
+        .battle-area {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+
+        .player-box, .computer-box {
+            text-align: center;
+            position: relative;
+        }
+
+        .player-emoji, .computer-emoji {
+            font-size: 60px;
+            width: 120px;
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #ffe5ec, #ffd6e0);
+            border-radius: 20px;
+            margin-bottom: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%,100% { transform: rotate(0deg); }
+            25% { transform: rotate(-10deg); }
+            75% { transform: rotate(10deg); }
+        }
+
+        /* 帘子效果 */
+        .curtain-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin-bottom: 10px;
+        }
+
+        .curtain {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b9d 0%, #ff8fab 50%, #ff6b9d 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            transform-origin: center;
+            pointer-events: none;
+        }
+
+        .curtain::before {
+            content: '🎭';
+            font-size: 40px;
+            opacity: 0.8;
+        }
+
+        .curtain.open {
+            transform: scaleX(0);
+        }
+
+        .vs {
+            font-size: 32px;
+            color: #ff6b9d;
+            font-weight: bold;
+        }
+
+        /* 结果显示 */
+        .result {
+            font-size: 24px;
+            font-weight: bold;
+            padding: 15px 30px;
+            border-radius: 15px;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .result.win {
+            background: linear-gradient(135deg, #ff6b9d, #ff8fab);
+            color: #fff;
+            display: block;
+        }
+
+        .result.lose {
+            background: linear-gradient(135deg, #ffe5ec, #ffc8dd);
+            color: #ff6b9d;
+            display: block;
+        }
+
+        /* 弹窗 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #fff;
+            padding: 40px;
+            border-radius: 30px;
+            max-width: 420px;
+            text-align: center;
+            animation: popIn 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-emoji {
+            font-size: 70px;
+            margin-bottom: 20px;
+            animation: bounceIn 0.5s ease;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+
+        .modal-title {
+            font-size: 32px;
+            color: #ff6b9d;
+            margin-bottom: 15px;
+        }
+
+        .modal-text {
+            font-size: 18px;
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .modal-highlight {
+            color: #ff6b9d;
+            font-weight: bold;
+            font-size: 20px;
+        }
+
+        .modal-btn {
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #fff;
+            background: linear-gradient(45deg, #ff6b9d, #ff8fab);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(255,107,157,0.4);
+        }
+
+        .modal-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* 底部装饰 */
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: rgba(255,255,255,0.8);
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 音乐控制按钮 -->
+    <div class="music-control" id="musicBtn" onclick="toggleMusic()">🎵</div>
+
+    <!-- 背景装饰 -->
+    <div class="bg-decorations"></div>
+
+    <div class="container">
+        <!-- 标题 -->
+        <h1 class="title">🎮 WSQ的挑战游戏</h1>
+        <p class="subtitle">敢来挑战吗？赢了有惊喜！🎉</p>
+
+        <!-- 游戏规则 -->
+        <div class="rules">
+            <h3>📜 游戏规则</h3>
+            <p>赢了：获得 <span style="color: #ff6b9d; font-weight: bold;">WSQ陪玩一天</span>！</p>
+            <p>输了：转给 <span style="color: #ff6b9d; font-weight: bold;">WSQ 1000元</span>！</p>
+            <p>游戏：经典石头剪刀布，三局两胜！</p>
+        </div>
+
+        <!-- 游戏区域 -->
+        <div class="game-area">
+            <!-- 选择区域 -->
+            <div class="choices" id="choices">
+                <button class="choice-btn" onclick="play('rock')">✊</button>
+                <button class="choice-btn" onclick="play('paper')">🖐️</button>
+                <button class="choice-btn" onclick="play('scissors')">✌️</button>
+            </div>
+
+            <!-- 对战区域 -->
+            <div class="battle-area" id="battleArea" style="display: none;">
+                <div class="player-box">
+                    <div class="player-emoji" id="playerEmoji">❓</div>
+                    <p style="color: #666; font-weight: bold;">你</p>
+                </div>
+                <div class="vs">VS</div>
+                <div class="computer-box">
+                    <div class="curtain-container">
+                        <div class="curtain" id="curtain"></div>
+                        <div class="computer-emoji" id="computerEmoji">❓</div>
+                    </div>
+                    <p style="color: #666; font-weight: bold;">WSQ</p>
+                </div>
+            </div>
+
+            <!-- 结果显示 -->
+            <div class="result" id="result"></div>
+        </div>
+
+        <!-- 底部 -->
+        <div class="footer">
+            <p>💝 游戏最终解释权归WSQ所有 💝</p>
+        </div>
+    </div>
+
+    <!-- 弹窗 -->
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <div class="modal-emoji" id="modalEmoji">😈</div>
+            <h2 class="modal-title" id="modalTitle">游戏结束！</h2>
+            <p class="modal-text" id="modalText"></p>
+            <button class="modal-btn" id="modalBtn">🎮 再来一局</button>
+        </div>
+    </div>
+
+    <!-- 拒绝弹窗 -->
+    <div class="modal" id="rejectModal">
+        <div class="modal-content">
+            <div class="modal-emoji" id="rejectEmoji">👋</div>
+            <h2 class="modal-title" id="rejectTitle">拜拜了您嘞！</h2>
+            <p class="modal-text" id="rejectText"></p>
+            <button class="modal-btn" onclick="forceClose()">🚪 离开</button>
+        </div>
+    </div>
+
+    <script>
+        // 创建背景装饰
+        function createDecorations() {
+            const container = document.querySelector('.bg-decorations');
+            const emojis = ['💖', '✨', '🎮', '😈', '💰', '😂', '🤣', '💕'];
+            
+            for (let i = 0; i < 25; i++) {
+                const deco = document.createElement('div');
+                deco.className = 'bg-decoration';
+                deco.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                deco.style.left = Math.random() * 100 + '%';
+                deco.style.top = Math.random() * 100 + '%';
+                deco.style.animationDelay = Math.random() * 5 + 's';
+                deco.style.animationDuration = (4 + Math.random() * 3) + 's';
+                container.appendChild(deco);
+            }
+        }
+
+        // 音效管理器
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new AudioContext();
+        let bgmOscillators = [];
+        let isMusicOn = false;
+
+        // 播放欢快的背景音乐
+        function playBackgroundMusic() {
+            if (bgmOscillators.length > 0) return;
+            
+            const melodyOsc = audioCtx.createOscillator();
+            const melodyGain = audioCtx.createGain();
+            melodyOsc.type = 'sine';
+            melodyOsc.connect(melodyGain);
+            melodyGain.connect(audioCtx.destination);
+            melodyGain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+            
+            const chordOsc1 = audioCtx.createOscillator();
+            const chordOsc2 = audioCtx.createOscillator();
+            const chordOsc3 = audioCtx.createOscillator();
+            const chordGain = audioCtx.createGain();
+            
+            chordOsc1.type = 'triangle';
+            chordOsc2.type = 'triangle';
+            chordOsc3.type = 'triangle';
+            
+            chordOsc1.connect(chordGain);
+            chordOsc2.connect(chordGain);
+            chordOsc3.connect(chordGain);
+            chordGain.connect(audioCtx.destination);
+            chordGain.gain.setValueAtTime(0.02, audioCtx.currentTime);
+            
+            const kickOsc = audioCtx.createOscillator();
+            const kickGain = audioCtx.createGain();
+            kickOsc.type = 'sine';
+            kickOsc.connect(kickGain);
+            kickGain.connect(audioCtx.destination);
+            
+            bgmOscillators = [melodyOsc, chordOsc1, chordOsc2, chordOsc3, kickOsc];
+            
+            const notes = [
+                { freq: 523.25, dur: 250 },
+                { freq: 659.25, dur: 250 },
+                { freq: 783.99, dur: 250 },
+                { freq: 880, dur: 500 },
+                { freq: 783.99, dur: 250 },
+                { freq: 659.25, dur: 250 },
+                { freq: 523.25, dur: 500 },
+                { freq: 659.25, dur: 250 },
+                { freq: 523.25, dur: 250 },
+                { freq: 391.99, dur: 500 },
+            ];
+            
+            let noteIndex = 0;
+            
+            const playNextNote = () => {
+                if (bgmOscillators.length === 0) return;
+                
+                const note = notes[noteIndex % notes.length];
+                
+                melodyOsc.frequency.setValueAtTime(note.freq, audioCtx.currentTime);
+                
+                chordOsc1.frequency.setValueAtTime(261.63, audioCtx.currentTime);
+                chordOsc2.frequency.setValueAtTime(329.63, audioCtx.currentTime);
+                chordOsc3.frequency.setValueAtTime(391.99, audioCtx.currentTime);
+                
+                if (noteIndex % 2 === 0) {
+                    kickOsc.frequency.setValueAtTime(100, audioCtx.currentTime);
+                    kickGain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                    kickGain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+                }
+                
+                noteIndex++;
+                setTimeout(playNextNote, note.dur);
+            };
+            
+            melodyOsc.start();
+            chordOsc1.start();
+            chordOsc2.start();
+            chordOsc3.start();
+            kickOsc.start();
+            
+            setTimeout(playNextNote, 100);
+        }
+
+        function stopBackgroundMusic() {
+            bgmOscillators.forEach(osc => {
+                try {
+                    osc.stop();
+                } catch (e) {
+                    // 忽略错误
+                }
+            });
+            bgmOscillators = [];
+        }
+
+        function toggleMusic() {
+            const btn = document.getElementById('musicBtn');
+            if (isMusicOn) {
+                stopBackgroundMusic();
+                btn.textContent = '🔇';
+            } else {
+                playBackgroundMusic();
+                btn.textContent = '🎵';
+            }
+            isMusicOn = !isMusicOn;
+        }
+
+        // 播放点击音效
+        function playClickSound() {
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(800, audioCtx.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.05);
+            
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+            
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + 0.1);
+        }
+
+        // 播放诡异笑声
+        function playEvilLaugh() {
+            const mainOsc = audioCtx.createOscillator();
+            const mainGain = audioCtx.createGain();
+            mainOsc.type = 'sawtooth';
+            mainOsc.connect(mainGain);
+            mainGain.connect(audioCtx.destination);
+            
+            const modOsc = audioCtx.createOscillator();
+            const modGain = audioCtx.createGain();
+            modOsc.type = 'sine';
+            modOsc.frequency.setValueAtTime(8, audioCtx.currentTime);
+            modOsc.connect(modGain);
+            modGain.connect(mainOsc.frequency);
+            modGain.gain.setValueAtTime(100, audioCtx.currentTime);
+            
+            mainOsc.frequency.setValueAtTime(180, audioCtx.currentTime);
+            mainOsc.frequency.exponentialRampToValueAtTime(280, audioCtx.currentTime + 0.1);
+            mainOsc.frequency.exponentialRampToValueAtTime(140, audioCtx.currentTime + 0.2);
+            mainOsc.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.3);
+            mainOsc.frequency.exponentialRampToValueAtTime(160, audioCtx.currentTime + 0.4);
+            mainOsc.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.5);
+            mainOsc.frequency.exponentialRampToValueAtTime(120, audioCtx.currentTime + 0.6);
+            
+            mainGain.gain.setValueAtTime(0, audioCtx.currentTime);
+            mainGain.gain.linearRampToValueAtTime(0.15, audioCtx.currentTime + 0.05);
+            mainGain.gain.linearRampToValueAtTime(0.12, audioCtx.currentTime + 0.2);
+            mainGain.gain.linearRampToValueAtTime(0.15, audioCtx.currentTime + 0.35);
+            mainGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.7);
+            
+            const noiseBuffer = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.7, audioCtx.sampleRate);
+            const noiseData = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < noiseData.length; i++) {
+                noiseData[i] = (Math.random() * 2 - 1) * 0.3;
+            }
+            
+            const noiseSource = audioCtx.createBufferSource();
+            const noiseFilter = audioCtx.createBiquadFilter();
+            const noiseGain = audioCtx.createGain();
+            
+            noiseSource.buffer = noiseBuffer;
+            noiseFilter.type = 'highpass';
+            noiseFilter.frequency.setValueAtTime(1000, audioCtx.currentTime);
+            
+            noiseSource.connect(noiseFilter);
+            noiseFilter.connect(noiseGain);
+            noiseGain.connect(audioCtx.destination);
+            
+            noiseGain.gain.setValueAtTime(0, audioCtx.currentTime);
+            noiseGain.gain.linearRampToValueAtTime(0.05, audioCtx.currentTime + 0.05);
+            noiseGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.7);
+            
+            mainOsc.start();
+            modOsc.start();
+            noiseSource.start();
+            
+            mainOsc.stop(audioCtx.currentTime + 0.7);
+            modOsc.stop(audioCtx.currentTime + 0.7);
+            
+            setTimeout(() => {
+                playEchoLaugh();
+            }, 200);
+        }
+
+        function playEchoLaugh() {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            
+            osc.type = 'sawtooth';
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.3);
+            
+            gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.3);
+            
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.3);
+        }
+
+        function playMultipleLaughs() {
+            playEvilLaugh();
+            setTimeout(playEvilLaugh, 400);
+            setTimeout(playEvilLaugh, 800);
+        }
+
+        // 播放胜利音效
+        function playWinSound() {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            
+            osc.type = 'sine';
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+            osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1);
+            osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2);
+            osc.frequency.setValueAtTime(1046.50, audioCtx.currentTime + 0.3);
+            
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.5);
+            
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.5);
+        }
+
+        // 游戏状态
+        let playerScore = 0;
+        let computerScore = 0;
+        let round = 1;
+        let playerHasWon = false; // 记录玩家是否已经赢过一局
+
+        const emojiList = ['✊', '🖐️', '✌️'];
+        const emojiMap = {
+            rock: '✊',
+            paper: '🖐️',
+            scissors: '✌️'
+        };
+
+        // WSQ算法 - 策略：让玩家最多赢一局，但最终必输
+        function wsqAlgorithm(playerChoice) {
+            // 如果玩家已经赢过一局，或者电脑已经赢了一局，后面必须全部赢
+            if (playerHasWon || computerScore >= 1) {
+                // 必须赢，不让玩家有机会赢两局
+                switch(playerChoice) {
+                    case 'rock': return 'paper';    // Paper beats rock
+                    case 'paper': return 'scissors'; // Scissors beat paper
+                    case 'scissors': return 'rock';  // Rock beats scissors
+                    default: return 'rock';
+                }
+            }
+            
+            // 玩家还没赢过，且电脑也没赢过（第一局或前两局）
+            // 30%概率让玩家赢一局（增加悬念）
+            if (Math.random() < 0.3) {
+                // 故意选会输的
+                switch(playerChoice) {
+                    case 'rock': return 'scissors';   // Rock beats scissors
+                    case 'paper': return 'rock';      // Paper beats rock
+                    case 'scissors': return 'paper';  // Scissors beat paper
+                    default: return 'scissors';
+                }
+            }
+            
+            // 70%概率正常赢
+            switch(playerChoice) {
+                case 'rock': return 'paper';
+                case 'paper': return 'scissors';
+                case 'scissors': return 'rock';
+                default: return 'rock';
+            }
+        }
+
+        let cycleInterval = null;
+
+        function play(playerChoice) {
+            playClickSound();
+            
+            document.getElementById('choices').style.display = 'none';
+            document.getElementById('battleArea').style.display = 'flex';
+            
+            document.getElementById('playerEmoji').textContent = emojiMap[playerChoice];
+            
+            const curtain = document.getElementById('curtain');
+            curtain.style.display = 'flex';
+            curtain.className = 'curtain';
+            
+            let cycleIndex = 0;
+            const computerEmoji = document.getElementById('computerEmoji');
+            
+            cycleInterval = setInterval(() => {
+                cycleIndex = (cycleIndex + 1) % emojiList.length;
+                computerEmoji.textContent = emojiList[cycleIndex];
+            }, 80);
+            
+            setTimeout(() => {
+                clearInterval(cycleInterval);
+                
+                const computerChoice = wsqAlgorithm(playerChoice);
+                computerEmoji.textContent = emojiMap[computerChoice];
+                
+                setTimeout(() => {
+                    curtain.className = 'curtain open';
+                    
+                    setTimeout(() => {
+                        const resultDiv = document.getElementById('result');
+                        const playerWins = checkWinner(playerChoice, computerChoice);
+                        
+                        if (playerWins) {
+                            resultDiv.textContent = `第${round}局：你赢了！🎉`;
+                            resultDiv.className = 'result win';
+                            playerScore++;
+                            playerHasWon = true; // 标记玩家已经赢过一局
+                            playWinSound();
+                        } else {
+                            resultDiv.textContent = `第${round}局：你输了！😈`;
+                            resultDiv.className = 'result lose';
+                            computerScore++;
+                            setTimeout(() => {
+                                playEvilLaugh();
+                            }, 200);
+                        }
+                        
+                        round++;
+                        
+                        setTimeout(() => {
+                            if (computerScore >= 2) {
+                                showLoseModal();
+                            } else {
+                                nextRound();
+                            }
+                        }, 1500);
+                    }, 500);
+                }, 600);
+            }, 1800);
+        }
+
+        // 判断胜负
+        function checkWinner(playerChoice, computerChoice) {
+            if (playerChoice === computerChoice) {
+                return false; // 平局也算玩家输
+            }
+            return (
+                (playerChoice === 'rock' && computerChoice === 'scissors') ||
+                (playerChoice === 'paper' && computerChoice === 'rock') ||
+                (playerChoice === 'scissors' && computerChoice === 'paper')
+            );
+        }
+
+        function nextRound() {
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('playerEmoji').textContent = '❓';
+            document.getElementById('computerEmoji').textContent = '❓';
+            document.getElementById('curtain').className = 'curtain';
+            document.getElementById('choices').style.display = 'flex';
+        }
+
+        // 输了之后的文案
+        const loseMessages = [
+            '<span class="modal-highlight">你怎么可能玩得过WSQ制作的算法呢？</span><br>WSQ的智商可是突破天际的！💫',
+            '<span class="modal-highlight">别挣扎了，这是一个不可能赢的游戏！</span><br>乖乖交出1000元吧！💰',
+            '<span class="modal-highlight">今天也不是愚人节啊，但怎么出现了个愚人</span><br>哈哈哈哈！🤡',
+            '<span class="modal-highlight">啊哈哈哈！又一个受害者！</span><br>WSQ的金库+1000！💰'
+        ];
+
+        function showLoseModal() {
+            const message = loseMessages[Math.floor(Math.random() * loseMessages.length)];
+            
+            document.getElementById('modalEmoji').textContent = '😈';
+            document.getElementById('modalTitle').textContent = '你输了！';
+            document.getElementById('modalText').innerHTML = message;
+            document.getElementById('modal').classList.add('show');
+            
+            setTimeout(() => {
+                playMultipleLaughs();
+            }, 300);
+        }
+
+        // 拒绝文案
+        const rejectMessages = [
+            '<span class="modal-highlight">我很忙的，没空下一局</span><br>再见了！👋',
+            '<span class="modal-highlight">我要去找更肥的羊了！</span><br>你这点小钱不够花！💸'
+        ];
+
+        // 点击再来一局按钮
+        function handlePlayAgain() {
+            document.getElementById('modal').classList.remove('show');
+            
+            const message = rejectMessages[Math.floor(Math.random() * rejectMessages.length)];
+            
+            document.getElementById('rejectEmoji').textContent = '👋';
+            document.getElementById('rejectTitle').textContent = '拜拜了您嘞！';
+            document.getElementById('rejectText').innerHTML = message;
+            document.getElementById('rejectModal').classList.add('show');
+            
+            playLeaveSound();
+        }
+
+        // 播放离开音效
+        function playLeaveSound() {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            
+            osc.type = 'sine';
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.5);
+            
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.5);
+            
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.5);
+        }
+
+        // 强制关闭
+        function forceClose() {
+            document.getElementById('rejectModal').classList.remove('show');
+            alert('WSQ已经去找下一个ATM了！💸'); // 添加离开提示
+            // 重置游戏状态
+            playerScore = 0;
+            computerScore = 0;
+            round = 1;
+            playerHasWon = false;
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('playerEmoji').textContent = '❓';
+            document.getElementById('computerEmoji').textContent = '❓';
+            document.getElementById('curtain').className = 'curtain';
+            document.getElementById('battleArea').style.display = 'none';
+            document.getElementById('choices').style.display = 'flex';
+        }
+
+        // 初始化
+        createDecorations();
+        
+        // 绑定再来一局按钮事件
+        document.getElementById('modalBtn').addEventListener('click', handlePlayAgain);
+    </script>
+</body>
+</html>
